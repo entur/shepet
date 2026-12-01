@@ -317,6 +317,8 @@ public class MapperService {
                 vehicleType.withMaximumVelocity(BigDecimal.valueOf(motorOgDrivverk.getMaksimumHastighet().getFirst()));
             }
             if (motorOgDrivverk.getMotor() != null && !motorOgDrivverk.getMotor().isEmpty()) {
+                vehicleType.withSelfPropelled(true);
+
                 vehicleType.withPropulsionTypes(motorOgDrivverk.getMotor().stream().map(this::mapPropulsionType).toList());
 
                 // Calculate sum of getMaksNettoEffekt from all drivstoff of all motor elements
@@ -338,6 +340,9 @@ public class MapperService {
                     KeyValuesHelper.SetToKeyValues(vehicleType, "HybridCategory", "nonChargeable");
                 }
             }
+        } else {
+            // If no motor data is available, set self-propelled to false
+            vehicleType.withSelfPropelled(false);
         }
 
         if (tekniskeData.getKarosseriOgLasteplan() != null && tekniskeData.getKarosseriOgLasteplan().getKarosseritype() != null) {
@@ -471,8 +476,18 @@ public class MapperService {
         passengerCapacityStructure.withId(passengerCapacityId(vt, dataOwner));
         passengerCapacityStructure.withVersion("1");
 
-        if(pt.getSitteplasserTotalt() != null) passengerCapacityStructure.withSeatingCapacity(BigInteger.valueOf(pt.getSitteplasserTotalt()));
-        if(pt.getStaplasser() != null) passengerCapacityStructure.withStandingCapacity(BigInteger.valueOf((pt.getStaplasser())));
+        int totalPassenger = 0;
+        if(pt.getSitteplasserTotalt() != null) {
+            passengerCapacityStructure.withSeatingCapacity(BigInteger.valueOf(pt.getSitteplasserTotalt()));
+            totalPassenger = totalPassenger + pt.getSitteplasserTotalt();
+        }
+        if(pt.getStaplasser() != null) {
+            totalPassenger = totalPassenger + pt.getStaplasser();
+            passengerCapacityStructure.withStandingCapacity(BigInteger.valueOf((pt.getStaplasser())));
+        }
+        if(pt.getStaplasser() != null || pt.getSitteplasserTotalt() != null) {
+            passengerCapacityStructure.withTotalCapacity(BigInteger.valueOf(totalPassenger));
+        }
         return passengerCapacityStructure;
     }
 
