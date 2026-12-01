@@ -264,8 +264,6 @@ public class MapperService {
         var tekniskKode = kjoretoyKlassifisering.getTekniskKode();
         vehicleType.setTransportMode(mapTransportMode(tekniskKode));
 
-        vehicleType.withSelfPropelled(true);
-
         if (tekniskGodkjenning.getTekniskeData() == null) return vehicleType;
         var tekniskeData = tekniskGodkjenning.getTekniskeData();
 
@@ -319,6 +317,8 @@ public class MapperService {
                 vehicleType.withMaximumVelocity(BigDecimal.valueOf(motorOgDrivverk.getMaksimumHastighet().getFirst()));
             }
             if (motorOgDrivverk.getMotor() != null && !motorOgDrivverk.getMotor().isEmpty()) {
+                vehicleType.withSelfPropelled(true);
+
                 vehicleType.withPropulsionTypes(motorOgDrivverk.getMotor().stream().map(this::mapPropulsionType).toList());
 
                 // Calculate sum of getMaksNettoEffekt from all drivstoff of all motor elements
@@ -340,6 +340,9 @@ public class MapperService {
                     KeyValuesHelper.SetToKeyValues(vehicleType, "HybridCategory", "nonChargeable");
                 }
             }
+        } else {
+            // If no motor data is available, set self-propelled to false
+            vehicleType.withSelfPropelled(false);
         }
 
         if (tekniskeData.getKarosseriOgLasteplan() != null && tekniskeData.getKarosseriOgLasteplan().getKarosseritype() != null) {
