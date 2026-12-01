@@ -264,6 +264,8 @@ public class MapperService {
         var tekniskKode = kjoretoyKlassifisering.getTekniskKode();
         vehicleType.setTransportMode(mapTransportMode(tekniskKode));
 
+        vehicleType.withSelfPropelled(true);
+
         if (tekniskGodkjenning.getTekniskeData() == null) return vehicleType;
         var tekniskeData = tekniskGodkjenning.getTekniskeData();
 
@@ -471,8 +473,18 @@ public class MapperService {
         passengerCapacityStructure.withId(passengerCapacityId(vt, dataOwner));
         passengerCapacityStructure.withVersion("1");
 
-        if(pt.getSitteplasserTotalt() != null) passengerCapacityStructure.withSeatingCapacity(BigInteger.valueOf(pt.getSitteplasserTotalt()));
-        if(pt.getStaplasser() != null) passengerCapacityStructure.withStandingCapacity(BigInteger.valueOf((pt.getStaplasser())));
+        int totalPassenger = 0;
+        if(pt.getSitteplasserTotalt() != null) {
+            passengerCapacityStructure.withSeatingCapacity(BigInteger.valueOf(pt.getSitteplasserTotalt()));
+            totalPassenger = totalPassenger + pt.getSitteplasserTotalt();
+        }
+        if(pt.getStaplasser() != null) {
+            totalPassenger = totalPassenger + pt.getStaplasser();
+            passengerCapacityStructure.withStandingCapacity(BigInteger.valueOf((pt.getStaplasser())));
+        }
+        if(pt.getStaplasser() != null || pt.getSitteplasserTotalt() != null) {
+            passengerCapacityStructure.withTotalCapacity(BigInteger.valueOf(totalPassenger));
+        }
         return passengerCapacityStructure;
     }
 
